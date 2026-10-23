@@ -1,0 +1,24 @@
+# Caddy config for serving the Flutter web build from your own machine.
+# Replace canwetalk.example.com with your domain. Behind Cloudflare Tunnel,
+# use http://canwetalk.example.com instead (Cloudflare terminates HTTPS).
+
+canwetalk.example.com {
+	encode zstd gzip
+
+	root * /srv/canwetalk
+	# Single-page app: unknown paths fall back to index.html.
+	try_files {path} /index.html
+	file_server
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		X-Frame-Options DENY
+		-Server
+	}
+
+	# The app shell must never be cached stale; hashed assets can be.
+	@shell path / /index.html /flutter_service_worker.js /flutter_bootstrap.js /version.json
+	header @shell Cache-Control "no-cache"
+}
