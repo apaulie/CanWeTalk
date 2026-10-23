@@ -1,7 +1,4 @@
 # CanWeTalk
-<<<<<<< HEAD
-This is the repository for the CanWeTalk web application. Made as a communication app tailored to the avoidant personality trait.
-=======
 
 Low-pressure communication for couples. The sender can signal that something
 matters; the receiver always controls how and when they respond.
@@ -80,4 +77,3 @@ In the Supabase dashboard:
 2. On the server, install Caddy and use `deploy/Caddyfile` (set your domain).
 3. Expose it with Cloudflare Tunnel (`cloudflared`) so no router ports need
    opening.
->>>>>>> db1efe3 (Initial commit)
