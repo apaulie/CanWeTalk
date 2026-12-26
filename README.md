@@ -3,6 +3,27 @@
 Low-pressure communication for couples. The sender can signal that something
 matters; the receiver always controls how and when they respond.
 
+## At a glance
+
+- **The problem:** when one partner needs to talk about something hard, a sudden "we need to talk"
+  can feel like pressure. CanWeTalk lets the sender say it matters while the receiver picks the
+  how and the when.
+- **What works today (Phase 1):**
+  - Email and password sign-in and password reset; Google and Apple sign-in are wired up for production.
+  - Profile setup with display name and time zone.
+  - Pairing with a partner through a one-time invite code (hashed in the database, expires after
+    24 hours, rate-limited against guessing).
+  - A pair page with opt-in read receipts, leaving a pair (the partner keeps read-only history),
+    and account deletion that requires a recent sign-in.
+- **Designed but not built in the app yet:** talk requests with proposed times and a "need time"
+  option (Phase 2), messages with a 20-minute pause (Phase 3), and a mailbox of notes delivered
+  in a daily digest (Phase 4). Their tables, rules and tests are already in the database schema;
+  see `docs/schema.md`.
+- **What it shows:** a security-first Supabase design (row-level security on every table,
+  column-level grants, server-side RPCs for every membership change), pgTAP tests for the access
+  rules, and a Flutter web app built with Riverpod, go_router and freezed.
+- **Next:** build the Phase 2 talk-request screens on top of the existing schema.
+
 - `app/`: Flutter web app (Riverpod, go_router, freezed, supabase_flutter)
 - `supabase/migrations/`: schema, row level security and RPCs
 - `supabase/tests/database/`: pgTAP tests for RLS and RPCs
