@@ -33,9 +33,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   // The router redirects once auth state changes, so success needs no
   // navigation here.
-  Future<void> _runAuthAction(
-    Future<void> Function(AuthService authService) action,
-  ) async {
+  Future<void> _runAuthAction(Future<void> Function(AuthService authService) action) async {
     setState(() {
       _isBusy = true;
       _errorMessage = null;
@@ -63,10 +61,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         return;
       }
 
-      final needsConfirmation = await authService.registerWithEmail(
-        email,
-        password,
-      );
+      final needsConfirmation = await authService.registerWithEmail(email, password);
 
       if (needsConfirmation && mounted) {
         setState(() {
@@ -84,14 +79,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       return;
     }
 
-    await _runAuthAction(
-      (authService) => authService.sendPasswordReset(email),
-    );
+    await _runAuthAction((authService) => authService.sendPasswordReset(email));
 
     if (mounted && _errorMessage == null) {
       setState(() {
-        _infoMessage =
-            'If that email has an account, a reset link is on its way.';
+        _infoMessage = 'If that email has an account, a reset link is on its way.';
       });
     }
   }
@@ -117,19 +109,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         ? AutofillHints.newPassword
         : AutofillHints.password;
     final submitLabel = _isRegistering ? 'Create account' : 'Sign in';
-    final toggleLabel = _isRegistering
-        ? 'I have an account'
-        : 'Create an account';
+    final toggleLabel = _isRegistering ? 'I have an account' : 'Create an account';
 
     return Scaffold(
       body: PageBody(
         children: [
           const SizedBox(height: 48),
-          Text(
-            'CanWeTalk',
-            style: textTheme.headlineMedium,
-            textAlign: TextAlign.center,
-          ),
+          Text('CanWeTalk', style: textTheme.headlineMedium, textAlign: TextAlign.center),
           const SizedBox(height: 8),
           Text(
             'Low-pressure conversations, on both your terms.',
@@ -140,9 +126,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           OutlinedButton.icon(
             onPressed: _isBusy
                 ? null
-                : () => _runAuthAction(
-                    (authService) => authService.signInWithGoogle(),
-                  ),
+                : () => _runAuthAction((authService) => authService.signInWithGoogle()),
             icon: const Icon(Icons.g_mobiledata),
             label: const Text('Continue with Google'),
           ),
@@ -150,9 +134,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           OutlinedButton.icon(
             onPressed: _isBusy
                 ? null
-                : () => _runAuthAction(
-                    (authService) => authService.signInWithApple(),
-                  ),
+                : () => _runAuthAction((authService) => authService.signInWithApple()),
             icon: const Icon(Icons.apple),
             label: const Text('Continue with Apple'),
           ),
@@ -161,10 +143,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             child: Row(
               children: [
                 Expanded(child: Divider()),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12),
-                  child: Text('or'),
-                ),
+                Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('or')),
                 Expanded(child: Divider()),
               ],
             ),
@@ -196,10 +175,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           ),
           ErrorText(_errorMessage),
           if (infoMessage != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(infoMessage),
-            ),
+            Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(infoMessage)),
           const SizedBox(height: 12),
           FilledButton(
             onPressed: _isBusy ? null : _submitEmailForm,
@@ -209,10 +185,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              TextButton(
-                onPressed: _isBusy ? null : _toggleRegistering,
-                child: Text(toggleLabel),
-              ),
+              TextButton(onPressed: _isBusy ? null : _toggleRegistering, child: Text(toggleLabel)),
               if (!_isRegistering)
                 TextButton(
                   onPressed: _isBusy ? null : _sendPasswordReset,

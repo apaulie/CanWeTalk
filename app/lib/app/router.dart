@@ -19,12 +19,7 @@ const _profileSetupPath = '/profile/setup';
 const _resetPasswordPath = '/reset-password';
 
 /// Pages the user is sent to before they can use the app.
-const _gatePaths = {
-  _splashPath,
-  _signInPath,
-  _profileSetupPath,
-  _resetPasswordPath,
-};
+const _gatePaths = {_splashPath, _signInPath, _profileSetupPath, _resetPasswordPath};
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshTrigger = ValueNotifier(0);
@@ -42,11 +37,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       String? goToGate(String gatePath) {
         if (location == gatePath) return null;
 
-        final queryParameters = returnPath == null
-            ? null
-            : {'from': returnPath};
-        return Uri(path: gatePath, queryParameters: queryParameters)
-            .toString();
+        final queryParameters = returnPath == null ? null : {'from': returnPath};
+        return Uri(path: gatePath, queryParameters: queryParameters).toString();
       }
 
       final authState = ref.read(authStateProvider);
@@ -59,8 +51,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (isRecoveringPassword) return goToGate(_resetPasswordPath);
 
       final profile = ref.read(profileProvider);
-      final isLoadingOwnProfile =
-          profile.value?.id != currentUserId && profile.isLoading;
+      final isLoadingOwnProfile = profile.value?.id != currentUserId && profile.isLoading;
       if (isLoadingOwnProfile) return goToGate(_splashPath);
       if (profile.value == null) return goToGate(_profileSetupPath);
 
@@ -69,34 +60,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(
-        path: _splashPath,
-        builder: (_, _) => const _SplashScreen(),
-      ),
-      GoRoute(
-        path: _signInPath,
-        builder: (_, _) => const SignInScreen(),
-      ),
-      GoRoute(
-        path: _profileSetupPath,
-        builder: (_, _) => const ProfileScreen(isSetup: true),
-      ),
-      GoRoute(
-        path: _resetPasswordPath,
-        builder: (_, _) => const ResetPasswordScreen(),
-      ),
+      GoRoute(path: _splashPath, builder: (_, _) => const _SplashScreen()),
+      GoRoute(path: _signInPath, builder: (_, _) => const SignInScreen()),
+      GoRoute(path: _profileSetupPath, builder: (_, _) => const ProfileScreen(isSetup: true)),
+      GoRoute(path: _resetPasswordPath, builder: (_, _) => const ResetPasswordScreen()),
       GoRoute(
         path: '/',
         builder: (_, _) => const PairsScreen(),
         routes: [
-          GoRoute(
-            path: 'invite',
-            builder: (_, _) => const InviteScreen(),
-          ),
-          GoRoute(
-            path: 'join',
-            builder: (_, _) => const EnterCodeScreen(),
-          ),
+          GoRoute(path: 'invite', builder: (_, _) => const InviteScreen()),
+          GoRoute(path: 'join', builder: (_, _) => const EnterCodeScreen()),
           GoRoute(
             path: 'pairs/:pairId',
             builder: (_, state) {
@@ -108,10 +81,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'account',
             builder: (_, _) => const AccountScreen(),
             routes: [
-              GoRoute(
-                path: 'profile',
-                builder: (_, _) => const ProfileScreen(isSetup: false),
-              ),
+              GoRoute(path: 'profile', builder: (_, _) => const ProfileScreen(isSetup: false)),
             ],
           ),
         ],
@@ -125,15 +95,12 @@ final routerProvider = Provider<GoRouter>((ref) {
 /// return to.
 String? _returnPathFor(GoRouterState state) {
   final isOnGatePage = _gatePaths.contains(state.matchedLocation);
-  final requestedPath = isOnGatePage
-      ? state.uri.queryParameters['from']
-      : state.uri.toString();
+  final requestedPath = isOnGatePage ? state.uri.queryParameters['from'] : state.uri.toString();
 
   if (requestedPath == null) return null;
 
   // Only paths inside this app: "//other-site" would leave it.
-  final isAppPath =
-      requestedPath.startsWith('/') && !requestedPath.startsWith('//');
+  final isAppPath = requestedPath.startsWith('/') && !requestedPath.startsWith('//');
   if (!isAppPath) return null;
 
   return requestedPath;
@@ -144,8 +111,6 @@ class _SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: CircularProgressIndicator()),
-    );
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }

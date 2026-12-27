@@ -20,9 +20,7 @@ class PairScreen extends ConsumerWidget {
     final currentUserId = ref.watch(currentUidProvider);
 
     return pairAsync.when(
-      loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      ),
+      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (error, _) => Scaffold(
         appBar: AppBar(),
         body: PageBody(children: [ErrorText(friendlyError(error))]),
@@ -31,9 +29,7 @@ class PairScreen extends ConsumerWidget {
         if (pair == null) {
           return Scaffold(
             appBar: AppBar(),
-            body: const PageBody(
-              children: [Text('This pair is no longer available.')],
-            ),
+            body: const PageBody(children: [Text('This pair is no longer available.')]),
           );
         }
 
@@ -144,10 +140,7 @@ class _ActivePairBodyState extends ConsumerState<_ActivePairBody> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (pairedSince != null)
-          Text(
-            _pairedSinceLabel(context, pairedSince),
-            style: textTheme.bodyMedium,
-          ),
+          Text(_pairedSinceLabel(context, pairedSince), style: textTheme.bodyMedium),
         const SizedBox(height: 16),
         Card.outlined(
           child: Padding(
@@ -172,9 +165,7 @@ class _ActivePairBodyState extends ConsumerState<_ActivePairBody> {
         const SizedBox(height: 32),
         OutlinedButton(
           onPressed: _isBusy ? null : _leavePair,
-          style: OutlinedButton.styleFrom(
-            foregroundColor: Theme.of(context).colorScheme.error,
-          ),
+          style: OutlinedButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
           child: const Text('Leave pair'),
         ),
       ],
@@ -243,21 +234,14 @@ class _EndedPairBodyState extends ConsumerState<_EndedPairBody> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          _endedTitle(context),
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
+        Text(_endedTitle(context), style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
-        const Text(
-          'You can still read your history, but nobody can send anything new.',
-        ),
+        const Text('You can still read your history, but nobody can send anything new.'),
         ErrorText(_errorMessage),
         const SizedBox(height: 32),
         OutlinedButton(
           onPressed: _isBusy ? null : _removeFromList,
-          style: OutlinedButton.styleFrom(
-            foregroundColor: Theme.of(context).colorScheme.error,
-          ),
+          style: OutlinedButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
           child: const Text('Remove from my list'),
         ),
       ],

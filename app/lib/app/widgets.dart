@@ -13,10 +13,7 @@ class PageBody extends StatelessWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: children,
-          ),
+          child: ListView(padding: const EdgeInsets.all(16), children: children),
         ),
       ),
     );
@@ -53,10 +50,7 @@ class BusyLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!busy) return Text(label);
 
-    return const SizedBox.square(
-      dimension: 20,
-      child: CircularProgressIndicator(strokeWidth: 2),
-    );
+    return const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2));
   }
 }
 

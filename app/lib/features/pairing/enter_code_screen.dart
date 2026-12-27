@@ -64,19 +64,13 @@ class _EnterCodeScreenState extends ConsumerState<EnterCodeScreen> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final codeStyle = textTheme.headlineSmall?.copyWith(
-      fontFamily: 'monospace',
-      letterSpacing: 4,
-    );
+    final codeStyle = textTheme.headlineSmall?.copyWith(fontFamily: 'monospace', letterSpacing: 4);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Enter invite code')),
       body: PageBody(
         children: [
-          Text(
-            'Enter the code your partner shared with you.',
-            style: textTheme.bodyLarge,
-          ),
+          Text('Enter the code your partner shared with you.', style: textTheme.bodyLarge),
           const SizedBox(height: 24),
           TextField(
             controller: _codeController,

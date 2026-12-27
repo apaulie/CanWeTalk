@@ -24,11 +24,7 @@ class UserRepository {
   UserRepository(this._db);
 
   Stream<UserProfile?> watchProfile(String uid) {
-    return _db
-        .from('profiles')
-        .stream(primaryKey: ['id'])
-        .eq('id', uid)
-        .map(_firstProfileOrNull);
+    return _db.from('profiles').stream(primaryKey: ['id']).eq('id', uid).map(_firstProfileOrNull);
   }
 
   Future<void> createProfile({

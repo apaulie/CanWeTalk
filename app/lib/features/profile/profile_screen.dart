@@ -64,8 +64,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     // OAuth providers usually supply a name.
     final currentUser = ref.read(authServiceProvider).currentUser;
     final userMetadata = currentUser?.userMetadata ?? const {};
-    final nameFromProvider =
-        userMetadata['full_name'] ?? userMetadata['name'] ?? '';
+    final nameFromProvider = userMetadata['full_name'] ?? userMetadata['name'] ?? '';
 
     return nameFromProvider as String;
   }
@@ -76,10 +75,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   Future<void> _pickDigestTime() async {
-    final pickedTime = await showTimePicker(
-      context: context,
-      initialTime: _digestTimeOfDay,
-    );
+    final pickedTime = await showTimePicker(context: context, initialTime: _digestTimeOfDay);
     if (pickedTime == null) return;
 
     final digestTime = _formatHoursAndMinutes(pickedTime);
@@ -159,10 +155,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       body: PageBody(
         children: [
           if (widget.isSetup) ...[
-            Text(
-              'A few basics before you pair with someone.',
-              style: textTheme.bodyLarge,
-            ),
+            Text('A few basics before you pair with someone.', style: textTheme.bodyLarge),
             const SizedBox(height: 24),
           ],
           Form(
@@ -187,10 +180,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             menuHeight: 320,
             dropdownMenuEntries: [
               for (final timezone in _timezoneOptions)
-                DropdownMenuEntry(
-                  value: timezone,
-                  label: timezone.replaceAll('_', ' '),
-                ),
+                DropdownMenuEntry(value: timezone, label: timezone.replaceAll('_', ' ')),
             ],
             onSelected: _selectTimezone,
           ),
@@ -199,9 +189,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.mail_outline),
             title: const Text('Daily mailbox digest'),
-            subtitle: const Text(
-              'Non-urgent notes from partners arrive together at this time.',
-            ),
+            subtitle: const Text('Non-urgent notes from partners arrive together at this time.'),
             trailing: TextButton(
               onPressed: _pickDigestTime,
               child: Text(_digestTimeOfDay.format(context)),

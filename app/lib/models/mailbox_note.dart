@@ -30,11 +30,7 @@ abstract class MailboxNote with _$MailboxNote {
     senderId: row['sender_id'] as String,
     recipientId: row['recipient_id'] as String,
     body: row['body'] as String,
-    status: enumByName(
-      MailboxNoteStatus.values,
-      row['status'],
-      MailboxNoteStatus.queued,
-    ),
+    status: enumByName(MailboxNoteStatus.values, row['status'], MailboxNoteStatus.queued),
     deliverAt: parseDate(row['deliver_at']),
     deliveredAt: parseDate(row['delivered_at']),
     createdAt: parseDate(row['created_at']),

@@ -91,17 +91,12 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           },
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
           TextButton(
             onPressed: () {
               Navigator.pop(dialogContext, passwordController.text);
             },
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(dialogContext).colorScheme.error,
-            ),
+            style: TextButton.styleFrom(foregroundColor: Theme.of(dialogContext).colorScheme.error),
             child: const Text('Delete account'),
           ),
         ],
@@ -144,9 +139,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           ],
           const SizedBox(height: 24),
           OutlinedButton(
-            onPressed: _isBusy
-                ? null
-                : () => ref.read(authServiceProvider).signOut(),
+            onPressed: _isBusy ? null : () => ref.read(authServiceProvider).signOut(),
             child: const Text('Sign out'),
           ),
           const SizedBox(height: 48),

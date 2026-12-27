@@ -1,9 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-final supabaseProvider = Provider<SupabaseClient>(
-  (ref) => Supabase.instance.client,
-);
+final supabaseProvider = Provider<SupabaseClient>((ref) => Supabase.instance.client);
 
 final authServiceProvider = Provider<AuthService>((ref) {
   final supabase = ref.watch(supabaseProvider);
@@ -19,23 +17,15 @@ final authStateProvider = StreamProvider<AuthState>((ref) {
 /// Signed-in user's id, or null. Selected so token refreshes don't rebuild
 /// everything that depends on it.
 final currentUserIdProvider = Provider<String?>((ref) {
-  return ref.watch(
-    authStateProvider.select(
-      (authState) => authState.value?.session?.user.id,
-    ),
-  );
+  return ref.watch(authStateProvider.select((authState) => authState.value?.session?.user.id));
 });
 
 /// The signed-in user's id. Only use below the auth gate in the router.
-final currentUidProvider = Provider<String>(
-  (ref) => ref.watch(currentUserIdProvider)!,
-);
+final currentUidProvider = Provider<String>((ref) => ref.watch(currentUserIdProvider)!);
 
 /// True after the user opened a password-reset link, until they set a new
 /// password (or sign out).
-final passwordRecoveryProvider = NotifierProvider<PasswordRecovery, bool>(
-  PasswordRecovery.new,
-);
+final passwordRecoveryProvider = NotifierProvider<PasswordRecovery, bool>(PasswordRecovery.new);
 
 class PasswordRecovery extends Notifier<bool> {
   @override
@@ -97,17 +87,11 @@ class AuthService {
 
   // On the web these navigate away to the provider and back.
   Future<void> signInWithGoogle() {
-    return _auth.signInWithOAuth(
-      OAuthProvider.google,
-      redirectTo: _redirectTo,
-    );
+    return _auth.signInWithOAuth(OAuthProvider.google, redirectTo: _redirectTo);
   }
 
   Future<void> signInWithApple() {
-    return _auth.signInWithOAuth(
-      OAuthProvider.apple,
-      redirectTo: _redirectTo,
-    );
+    return _auth.signInWithOAuth(OAuthProvider.apple, redirectTo: _redirectTo);
   }
 
   /// Re-checks the password and refreshes the session's sign-in time, which

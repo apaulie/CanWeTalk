@@ -8,22 +8,11 @@ part 'talk_request.freezed.dart';
 
 enum TalkUrgency { today, thisWeek }
 
-enum TalkRequestStatus {
-  open,
-  chatNow,
-  scheduled,
-  needTime,
-  expired,
-  cancelled,
-  closed,
-}
+enum TalkRequestStatus { open, chatNow, scheduled, needTime, expired, cancelled, closed }
 
 enum TalkResponseType { chatNow, schedule, needTime }
 
-const _urgencyNames = {
-  'today': TalkUrgency.today,
-  'this_week': TalkUrgency.thisWeek,
-};
+const _urgencyNames = {'today': TalkUrgency.today, 'this_week': TalkUrgency.thisWeek};
 
 const _statusNames = {
   'open': TalkRequestStatus.open,

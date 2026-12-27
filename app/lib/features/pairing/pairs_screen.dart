@@ -55,10 +55,7 @@ class PairsScreen extends ConsumerWidget {
   List<Widget> _pairListItems(List<Pair> pairs, String currentUserId) {
     if (pairs.isEmpty) return [const _EmptyState()];
 
-    return [
-      for (final pair in pairs)
-        _PairTile(pair: pair, currentUserId: currentUserId),
-    ];
+    return [for (final pair in pairs) _PairTile(pair: pair, currentUserId: currentUserId)];
   }
 }
 

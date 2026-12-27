@@ -21,9 +21,7 @@ final _memberRowsProvider = StreamProvider<List<Map<String, dynamic>>>((ref) {
   ref.watch(currentUidProvider);
 
   final supabase = ref.watch(supabaseProvider);
-  return supabase
-      .from('pair_members')
-      .stream(primaryKey: ['pair_id', 'user_id']);
+  return supabase.from('pair_members').stream(primaryKey: ['pair_id', 'user_id']);
 });
 
 /// Pairs the user can see, newest first: active ones and ended ones they
@@ -70,9 +68,7 @@ final myPairsProvider = Provider<AsyncValue<List<Pair>>>((ref) {
 final pairProvider = Provider.family<AsyncValue<Pair?>, String>((ref, pairId) {
   final myPairs = ref.watch(myPairsProvider);
 
-  return myPairs.whenData(
-    (pairs) => pairs.where((pair) => pair.id == pairId).firstOrNull,
-  );
+  return myPairs.whenData((pairs) => pairs.where((pair) => pair.id == pairId).firstOrNull);
 });
 
 /// Realtime only delivers changes to rows the user can still see, so after

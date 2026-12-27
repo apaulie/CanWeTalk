@@ -7,21 +7,13 @@ const _seedColor = Color(0xFF5B7F7A);
 const _buttonMinimumSize = Size.fromHeight(48);
 
 ThemeData buildTheme(Brightness brightness) {
-  final colorScheme = ColorScheme.fromSeed(
-    seedColor: _seedColor,
-    brightness: brightness,
-  );
+  final colorScheme = ColorScheme.fromSeed(seedColor: _seedColor, brightness: brightness);
 
   return ThemeData(
     colorScheme: colorScheme,
     useMaterial3: true,
-    inputDecorationTheme: const InputDecorationTheme(
-      border: OutlineInputBorder(),
-    ),
-    cardTheme: const CardThemeData(
-      elevation: 0,
-      margin: EdgeInsets.zero,
-    ),
+    inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
+    cardTheme: const CardThemeData(elevation: 0, margin: EdgeInsets.zero),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(minimumSize: _buttonMinimumSize),
     ),

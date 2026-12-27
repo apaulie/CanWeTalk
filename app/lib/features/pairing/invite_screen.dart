@@ -44,9 +44,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
     await Clipboard.setData(ClipboardData(text: invite.code));
 
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Code copied')),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Code copied')));
     }
   }
 
@@ -84,10 +82,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
             Card.filled(
               color: colorScheme.secondaryContainer,
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 24,
-                  horizontal: 16,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
                 child: Column(
                   children: [
                     SelectableText(
