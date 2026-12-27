@@ -13,8 +13,8 @@ class PairsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final uid = ref.watch(currentUidProvider);
-    final pairs = ref.watch(myPairsProvider);
+    final currentUserId = ref.watch(currentUidProvider);
+    final myPairs = ref.watch(myPairsProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -29,10 +29,10 @@ class PairsScreen extends ConsumerWidget {
       ),
       body: PageBody(
         children: [
-          ...pairs.when(
+          ...myPairs.when(
             loading: () => [const Center(child: CircularProgressIndicator())],
-            error: (e, _) => [ErrorText(friendlyError(e))],
-            data: (list) => list.isEmpty ? [const _EmptyState()] : [for (final p in list) _PairTile(pair: p, uid: uid)],
+            error: (error, _) => [ErrorText(friendlyError(error))],
+            data: (pairs) => _pairListItems(pairs, currentUserId),
           ),
           const SizedBox(height: 24),
           FilledButton.icon(
@@ -50,6 +50,13 @@ class PairsScreen extends ConsumerWidget {
       ),
     );
   }
+
+  /// One tile per pair, or a friendly message when there are none yet.
+  List<Widget> _pairListItems(List<Pair> pairs, String currentUserId) {
+    if (pairs.isEmpty) return [const _EmptyState()];
+
+    return [for (final pair in pairs) _PairTile(pair: pair, currentUserId: currentUserId)];
+  }
 }
 
 class _EmptyState extends StatelessWidget {
@@ -57,17 +64,18 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final textTheme = Theme.of(context).textTheme;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 32),
       child: Column(
         children: [
-          Text('No pairs yet', style: text.titleLarge),
+          Text('No pairs yet', style: textTheme.titleLarge),
           const SizedBox(height: 8),
           Text(
             'Create an invite code and share it privately with your partner, '
             'or enter a code they sent you.',
-            style: text.bodyMedium,
+            style: textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),
         ],
@@ -77,20 +85,22 @@ class _EmptyState extends StatelessWidget {
 }
 
 class _PairTile extends StatelessWidget {
-  const _PairTile({required this.pair, required this.uid});
+  const _PairTile({required this.pair, required this.currentUserId});
 
   final Pair pair;
-  final String uid;
+  final String currentUserId;
 
   @override
   Widget build(BuildContext context) {
-    final name = pair.partnerNameOf(uid);
+    final partnerName = pair.partnerNameOf(currentUserId);
+    final initial = partnerName.characters.first.toUpperCase();
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Card.outlined(
         child: ListTile(
-          leading: CircleAvatar(child: Text(name.characters.first.toUpperCase())),
-          title: Text(name),
+          leading: CircleAvatar(child: Text(initial)),
+          title: Text(partnerName),
           subtitle: pair.isActive ? null : const Text('Ended · read-only'),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.go('/pairs/${pair.id}'),

@@ -16,78 +16,99 @@ class AccountScreen extends ConsumerStatefulWidget {
 }
 
 class _AccountScreenState extends ConsumerState<AccountScreen> {
-  bool _busy = false;
-  String? _error;
+  bool _isBusy = false;
+
+  // Null means there is no error to show; ErrorText then shows nothing.
+  String? _errorMessage;
 
   Future<void> _deleteAccount() async {
-    final ok = await confirm(
+    final confirmed = await confirm(
       context,
       title: 'Delete your account?',
       message:
-          'You will leave every pair and your profile will be deleted. Partners keep a '
-          'read-only copy of what you already sent them. This can\'t be undone.',
+          'You will leave every pair and your profile will be deleted. '
+          'Partners keep a read-only copy of what you already sent them. '
+          'This can\'t be undone.',
       confirmLabel: 'Continue',
       destructive: true,
     );
-    if (!ok || !mounted) return;
+    if (!confirmed || !mounted) return;
 
-    final auth = ref.read(authServiceProvider);
+    final authService = ref.read(authServiceProvider);
+
+    // Stays null for Google and Apple accounts, which have no password to
+    // re-enter.
     String? password;
-    if (auth.provider == 'email') {
-      password = await _askPassword();
+    if (authService.provider == 'email') {
+      password = await _askForPassword();
       if (password == null) return;
     }
 
     setState(() {
-      _busy = true;
-      _error = null;
+      _isBusy = true;
+      _errorMessage = null;
     });
+
     try {
-      if (password != null) await auth.confirmPassword(password);
+      if (password != null) {
+        await authService.confirmPassword(password);
+      }
+
       await ref.read(pairingServiceProvider).deleteAccount();
-      await auth.signOut();
+      await authService.signOut();
     } catch (e) {
       if (!mounted) return;
-      setState(
-        () => _error = isReauthRequired(e)
-            ? 'For your security, sign out and sign back in, then delete your account.'
-            : friendlyError(e),
-      );
+      setState(() => _errorMessage = _deleteErrorMessage(e));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _isBusy = false);
     }
   }
 
-  Future<String?> _askPassword() {
-    final controller = TextEditingController();
+  String _deleteErrorMessage(Object error) {
+    if (isReauthRequired(error)) {
+      return 'For your security, sign out and sign back in, '
+          'then delete your account.';
+    }
+
+    return friendlyError(error);
+  }
+
+  /// Returns the typed password, or null if the user cancelled.
+  Future<String?> _askForPassword() {
+    final passwordController = TextEditingController();
+
     return showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Confirm your password'),
         content: TextField(
-          controller: controller,
+          controller: passwordController,
           obscureText: true,
           autofocus: true,
           decoration: const InputDecoration(labelText: 'Password'),
-          onSubmitted: (v) => Navigator.pop(context, v),
+          onSubmitted: (typedPassword) {
+            Navigator.pop(dialogContext, typedPassword);
+          },
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
           TextButton(
-            onPressed: () => Navigator.pop(context, controller.text),
-            style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+            onPressed: () {
+              Navigator.pop(dialogContext, passwordController.text);
+            },
+            style: TextButton.styleFrom(foregroundColor: Theme.of(dialogContext).colorScheme.error),
             child: const Text('Delete account'),
           ),
         ],
       ),
-    ).whenComplete(controller.dispose);
+    ).whenComplete(passwordController.dispose);
   }
 
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(profileProvider).value;
-    final user = ref.watch(authServiceProvider).currentUser;
-    final scheme = Theme.of(context).colorScheme;
+    final currentUser = ref.watch(authServiceProvider).currentUser;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Account')),
@@ -96,8 +117,11 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(profile?.displayName ?? ''),
-            subtitle: Text(user?.email ?? ''),
-            trailing: TextButton(onPressed: () => context.go('/account/profile'), child: const Text('Edit')),
+            subtitle: Text(currentUser?.email ?? ''),
+            trailing: TextButton(
+              onPressed: () => context.go('/account/profile'),
+              child: const Text('Edit'),
+            ),
           ),
           if (profile != null) ...[
             ListTile(
@@ -115,15 +139,15 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           ],
           const SizedBox(height: 24),
           OutlinedButton(
-            onPressed: _busy ? null : () => ref.read(authServiceProvider).signOut(),
+            onPressed: _isBusy ? null : () => ref.read(authServiceProvider).signOut(),
             child: const Text('Sign out'),
           ),
           const SizedBox(height: 48),
-          ErrorText(_error),
+          ErrorText(_errorMessage),
           TextButton(
-            onPressed: _busy ? null : _deleteAccount,
-            style: TextButton.styleFrom(foregroundColor: scheme.error),
-            child: BusyLabel(busy: _busy, label: 'Delete account'),
+            onPressed: _isBusy ? null : _deleteAccount,
+            style: TextButton.styleFrom(foregroundColor: colorScheme.error),
+            child: BusyLabel(busy: _isBusy, label: 'Delete account'),
           ),
         ],
       ),

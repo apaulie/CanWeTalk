@@ -20,6 +20,7 @@ class PageBody extends StatelessWidget {
   }
 }
 
+/// Shows [message] in the error colour, or nothing when it is null.
 class ErrorText extends StatelessWidget {
   const ErrorText(this.message, {super.key});
 
@@ -27,10 +28,13 @@ class ErrorText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (message == null) return const SizedBox.shrink();
+    final errorMessage = message;
+    if (errorMessage == null) return const SizedBox.shrink();
+
+    final errorColor = Theme.of(context).colorScheme.error;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Text(message!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+      child: Text(errorMessage, style: TextStyle(color: errorColor)),
     );
   }
 }
@@ -45,10 +49,13 @@ class BusyLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!busy) return Text(label);
+
     return const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2));
   }
 }
 
+/// Asks the user to confirm an action. Returns true only if they pressed
+/// the confirm button.
 Future<bool> confirm(
   BuildContext context, {
   required String title,
@@ -56,21 +63,30 @@ Future<bool> confirm(
   required String confirmLabel,
   bool destructive = false,
 }) async {
-  final scheme = Theme.of(context).colorScheme;
-  final result = await showDialog<bool>(
+  final colorScheme = Theme.of(context).colorScheme;
+  final confirmButtonStyle = destructive
+      ? TextButton.styleFrom(foregroundColor: colorScheme.error)
+      : null;
+
+  final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (dialogContext) => AlertDialog(
       title: Text(title),
       content: Text(message),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
         TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          style: destructive ? TextButton.styleFrom(foregroundColor: scheme.error) : null,
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          style: confirmButtonStyle,
           child: Text(confirmLabel),
         ),
       ],
     ),
   );
-  return result ?? false;
+
+  // Null when the dialog was dismissed without pressing a button.
+  return confirmed ?? false;
 }

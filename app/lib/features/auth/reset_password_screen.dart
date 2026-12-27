@@ -11,35 +11,43 @@ class ResetPasswordScreen extends ConsumerStatefulWidget {
   const ResetPasswordScreen({super.key});
 
   @override
-  ConsumerState<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
+  ConsumerState<ResetPasswordScreen> createState() {
+    return _ResetPasswordScreenState();
+  }
 }
 
 class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _password = TextEditingController();
-  bool _busy = false;
-  String? _error;
+  final _passwordController = TextEditingController();
+  bool _isBusy = false;
+
+  // Null means there is no error to show; ErrorText then shows nothing.
+  String? _errorMessage;
 
   @override
   void dispose() {
-    _password.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
-  Future<void> _save() async {
+  Future<void> _savePassword() async {
     if (!_formKey.currentState!.validate()) return;
+
     setState(() {
-      _busy = true;
-      _error = null;
+      _isBusy = true;
+      _errorMessage = null;
     });
+
     try {
-      await ref.read(authServiceProvider).updatePassword(_password.text);
+      final authService = ref.read(authServiceProvider);
+      await authService.updatePassword(_passwordController.text);
+
       // The router continues into the app.
       ref.read(passwordRecoveryProvider.notifier).done();
     } catch (e) {
-      if (mounted) setState(() => _error = friendlyError(e));
+      if (mounted) setState(() => _errorMessage = friendlyError(e));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _isBusy = false);
     }
   }
 
@@ -52,18 +60,21 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           Form(
             key: _formKey,
             child: TextFormField(
-              controller: _password,
+              controller: _passwordController,
               autofocus: true,
               obscureText: true,
               autofillHints: const [AutofillHints.newPassword],
               decoration: const InputDecoration(labelText: 'New password'),
               validator: validatePassword,
-              onFieldSubmitted: (_) => _save(),
+              onFieldSubmitted: (_) => _savePassword(),
             ),
           ),
-          ErrorText(_error),
+          ErrorText(_errorMessage),
           const SizedBox(height: 24),
-          FilledButton(onPressed: _busy ? null : _save, child: BusyLabel(busy: _busy, label: 'Save password')),
+          FilledButton(
+            onPressed: _isBusy ? null : _savePassword,
+            child: BusyLabel(busy: _isBusy, label: 'Save password'),
+          ),
         ],
       ),
     );

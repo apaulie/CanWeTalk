@@ -45,7 +45,7 @@ abstract class Pair with _$Pair {
   factory Pair.fromRow(Map<String, dynamic> row, Iterable<PairMember> members) => Pair(
     id: row['id'] as String,
     status: enumByName(PairStatus.values, row['status'], PairStatus.ended),
-    members: {for (final m in members) m.userId: m},
+    members: {for (final member in members) member.userId: member},
     createdAt: parseDate(row['created_at']),
     endedAt: parseDate(row['ended_at']),
     endedBy: row['ended_by'] as String?,
@@ -53,10 +53,14 @@ abstract class Pair with _$Pair {
 
   bool get isActive => status == PairStatus.active;
 
-  PairMember? partnerOf(String uid) => members.values.where((m) => m.userId != uid).firstOrNull;
+  PairMember? partnerOf(String uid) {
+    final otherMembers = members.values.where((member) => member.userId != uid);
+    return otherMembers.firstOrNull;
+  }
 
   String partnerNameOf(String uid) {
-    final name = partnerOf(uid)?.displayName ?? '';
-    return name.isEmpty ? 'Your partner' : name;
+    final partnerName = partnerOf(uid)?.displayName ?? '';
+    if (partnerName.isEmpty) return 'Your partner';
+    return partnerName;
   }
 }
