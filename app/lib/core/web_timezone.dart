@@ -3,6 +3,7 @@ import 'dart:js_interop';
 @JS('Intl.DateTimeFormat')
 extension type _DateTimeFormat._(JSObject _) implements JSObject {
   external _DateTimeFormat();
+
   external _ResolvedOptions resolvedOptions();
 }
 
@@ -25,8 +26,13 @@ String detectTimezone() {
 /// All IANA timezones the browser knows about.
 List<String> supportedTimezones() {
   try {
-    final zones = _supportedValuesOf('timeZone').toDart.map((z) => z.toDart).toList();
-    if (!zones.contains('UTC')) zones.insert(0, 'UTC');
+    final browserZones = _supportedValuesOf('timeZone').toDart;
+    final zones = browserZones.map((zone) => zone.toDart).toList();
+
+    if (!zones.contains('UTC')) {
+      zones.insert(0, 'UTC');
+    }
+
     return zones;
   } catch (_) {
     return const ['UTC'];

@@ -14,75 +14,103 @@ class InviteScreen extends ConsumerStatefulWidget {
 }
 
 class _InviteScreenState extends ConsumerState<InviteScreen> {
+  // Null until the user asks for a code; the screen then shows the
+  // "Create invite code" button instead of a code.
   InviteCode? _invite;
-  bool _busy = false;
-  String? _error;
+  bool _isBusy = false;
+
+  // Null means there is no error to show; ErrorText then shows nothing.
+  String? _errorMessage;
 
   // Codes are created on request (not on page load) so visiting this screen
   // doesn't burn through the limit on open invites.
-  Future<void> _create() async {
+  Future<void> _createInvite() async {
     setState(() {
-      _busy = true;
-      _error = null;
+      _isBusy = true;
+      _errorMessage = null;
     });
+
     try {
       final invite = await ref.read(pairingServiceProvider).createInvite();
       if (mounted) setState(() => _invite = invite);
     } catch (e) {
-      if (mounted) setState(() => _error = friendlyError(e));
+      if (mounted) setState(() => _errorMessage = friendlyError(e));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _isBusy = false);
     }
   }
 
-  Future<void> _copy() async {
-    await Clipboard.setData(ClipboardData(text: _invite!.code));
+  Future<void> _copyCode(InviteCode invite) async {
+    await Clipboard.setData(ClipboardData(text: invite.code));
+
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Code copied')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Code copied')),
+      );
     }
+  }
+
+  String _expiryLabel(BuildContext context, DateTime expiresAt) {
+    final localizations = MaterialLocalizations.of(context);
+    final expiryDate = localizations.formatMediumDate(expiresAt);
+    final expiryTime = TimeOfDay.fromDateTime(expiresAt).format(context);
+
+    return 'Expires $expiryDate, $expiryTime';
   }
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
     final invite = _invite;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Invite someone')),
       body: PageBody(
         children: [
           Text(
-            'An invite code pairs you with one person. It works once and expires after 24 hours. '
+            'An invite code pairs you with one person. '
+            'It works once and expires after 24 hours. '
             'Share it privately, in person or in a message only they can see.',
-            style: text.bodyLarge,
+            style: textTheme.bodyLarge,
           ),
           const SizedBox(height: 32),
           if (invite == null)
-            FilledButton(onPressed: _busy ? null : _create, child: BusyLabel(busy: _busy, label: 'Create invite code'))
+            FilledButton(
+              onPressed: _isBusy ? null : _createInvite,
+              child: BusyLabel(busy: _isBusy, label: 'Create invite code'),
+            )
           else ...[
             Card.filled(
-              color: scheme.secondaryContainer,
+              color: colorScheme.secondaryContainer,
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 24,
+                  horizontal: 16,
+                ),
                 child: Column(
                   children: [
                     SelectableText(
                       invite.code,
-                      style: text.displaySmall?.copyWith(fontFamily: 'monospace', letterSpacing: 4),
+                      style: textTheme.displaySmall?.copyWith(
+                        fontFamily: 'monospace',
+                        letterSpacing: 4,
+                      ),
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      'Expires ${MaterialLocalizations.of(context).formatMediumDate(invite.expiresAt)}, '
-                      '${TimeOfDay.fromDateTime(invite.expiresAt).format(context)}',
-                    ),
+                    Text(_expiryLabel(context, invite.expiresAt)),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 16),
-            FilledButton.icon(onPressed: _copy, icon: const Icon(Icons.copy), label: const Text('Copy code')),
+            FilledButton.icon(
+              onPressed: () => _copyCode(invite),
+              icon: const Icon(Icons.copy),
+              label: const Text('Copy code'),
+            ),
           ],
-          ErrorText(_error),
+          ErrorText(_errorMessage),
         ],
       ),
     );

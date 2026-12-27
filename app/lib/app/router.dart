@@ -13,63 +13,106 @@ import '../features/profile/profile_screen.dart';
 import '../services/auth_service.dart';
 import '../services/user_repository.dart';
 
-const _splash = '/splash';
-const _signIn = '/sign-in';
-const _setup = '/profile/setup';
-const _resetPassword = '/reset-password';
-const _gates = {_splash, _signIn, _setup, _resetPassword};
+const _splashPath = '/splash';
+const _signInPath = '/sign-in';
+const _profileSetupPath = '/profile/setup';
+const _resetPasswordPath = '/reset-password';
+
+/// Pages the user is sent to before they can use the app.
+const _gatePaths = {
+  _splashPath,
+  _signInPath,
+  _profileSetupPath,
+  _resetPasswordPath,
+};
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final refresh = ValueNotifier(0);
-  ref.listen(currentUserIdProvider, (_, _) => refresh.value++);
-  ref.listen(passwordRecoveryProvider, (_, _) => refresh.value++);
-  ref.listen(profileProvider, (_, _) => refresh.value++);
-  ref.onDispose(refresh.dispose);
+  final refreshTrigger = ValueNotifier(0);
+  ref.listen(currentUserIdProvider, (_, _) => refreshTrigger.value++);
+  ref.listen(passwordRecoveryProvider, (_, _) => refreshTrigger.value++);
+  ref.listen(profileProvider, (_, _) => refreshTrigger.value++);
+  ref.onDispose(refreshTrigger.dispose);
 
   return GoRouter(
-    refreshListenable: refresh,
+    refreshListenable: refreshTrigger,
     redirect: (context, state) {
-      final loc = state.matchedLocation;
-      // Remember where the user was headed (e.g. a refreshed /pairs/abc) so we
-      // can send them back after the gates.
-      var from = _gates.contains(loc) ? state.uri.queryParameters['from'] : state.uri.toString();
-      if (from != null && (!from.startsWith('/') || from.startsWith('//'))) from = null;
-      String? gate(String target) {
-        if (loc == target) return null;
-        return Uri(path: target, queryParameters: from == null ? null : {'from': from}).toString();
+      final location = state.matchedLocation;
+      final returnPath = _returnPathFor(state);
+
+      String? goToGate(String gatePath) {
+        if (location == gatePath) return null;
+
+        final queryParameters = returnPath == null
+            ? null
+            : {'from': returnPath};
+        return Uri(path: gatePath, queryParameters: queryParameters)
+            .toString();
       }
 
-      if (!ref.read(authStateProvider).hasValue) return gate(_splash);
-      final uid = ref.read(currentUserIdProvider);
-      if (uid == null) return gate(_signIn);
-      if (ref.read(passwordRecoveryProvider)) return gate(_resetPassword);
+      final authState = ref.read(authStateProvider);
+      if (!authState.hasValue) return goToGate(_splashPath);
+
+      final currentUserId = ref.read(currentUserIdProvider);
+      if (currentUserId == null) return goToGate(_signInPath);
+
+      final isRecoveringPassword = ref.read(passwordRecoveryProvider);
+      if (isRecoveringPassword) return goToGate(_resetPasswordPath);
 
       final profile = ref.read(profileProvider);
-      if (profile.value?.id != uid && profile.isLoading) return gate(_splash);
-      if (profile.value == null) return gate(_setup);
+      final isLoadingOwnProfile =
+          profile.value?.id != currentUserId && profile.isLoading;
+      if (isLoadingOwnProfile) return goToGate(_splashPath);
+      if (profile.value == null) return goToGate(_profileSetupPath);
 
-      if (_gates.contains(loc)) return from ?? '/';
+      // Every gate is passed: leave the gate page for where they were headed.
+      if (_gatePaths.contains(location)) return returnPath ?? '/';
       return null;
     },
     routes: [
-      GoRoute(path: _splash, builder: (_, _) => const _SplashScreen()),
-      GoRoute(path: _signIn, builder: (_, _) => const SignInScreen()),
-      GoRoute(path: _setup, builder: (_, _) => const ProfileScreen(isSetup: true)),
-      GoRoute(path: _resetPassword, builder: (_, _) => const ResetPasswordScreen()),
+      GoRoute(
+        path: _splashPath,
+        builder: (_, _) => const _SplashScreen(),
+      ),
+      GoRoute(
+        path: _signInPath,
+        builder: (_, _) => const SignInScreen(),
+      ),
+      GoRoute(
+        path: _profileSetupPath,
+        builder: (_, _) => const ProfileScreen(isSetup: true),
+      ),
+      GoRoute(
+        path: _resetPasswordPath,
+        builder: (_, _) => const ResetPasswordScreen(),
+      ),
       GoRoute(
         path: '/',
         builder: (_, _) => const PairsScreen(),
         routes: [
-          GoRoute(path: 'invite', builder: (_, _) => const InviteScreen()),
-          GoRoute(path: 'join', builder: (_, _) => const EnterCodeScreen()),
+          GoRoute(
+            path: 'invite',
+            builder: (_, _) => const InviteScreen(),
+          ),
+          GoRoute(
+            path: 'join',
+            builder: (_, _) => const EnterCodeScreen(),
+          ),
           GoRoute(
             path: 'pairs/:pairId',
-            builder: (_, state) => PairScreen(pairId: state.pathParameters['pairId']!),
+            builder: (_, state) {
+              final pairId = state.pathParameters['pairId']!;
+              return PairScreen(pairId: pairId);
+            },
           ),
           GoRoute(
             path: 'account',
             builder: (_, _) => const AccountScreen(),
-            routes: [GoRoute(path: 'profile', builder: (_, _) => const ProfileScreen(isSetup: false))],
+            routes: [
+              GoRoute(
+                path: 'profile',
+                builder: (_, _) => const ProfileScreen(isSetup: false),
+              ),
+            ],
           ),
         ],
       ),
@@ -77,9 +120,32 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
+/// Where the user was headed (e.g. a refreshed /pairs/abc), so they can be
+/// sent back there after the gates. Null when there is no safe place to
+/// return to.
+String? _returnPathFor(GoRouterState state) {
+  final isOnGatePage = _gatePaths.contains(state.matchedLocation);
+  final requestedPath = isOnGatePage
+      ? state.uri.queryParameters['from']
+      : state.uri.toString();
+
+  if (requestedPath == null) return null;
+
+  // Only paths inside this app: "//other-site" would leave it.
+  final isAppPath =
+      requestedPath.startsWith('/') && !requestedPath.startsWith('//');
+  if (!isAppPath) return null;
+
+  return requestedPath;
+}
+
 class _SplashScreen extends StatelessWidget {
   const _SplashScreen();
 
   @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: CircularProgressIndicator()));
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(child: CircularProgressIndicator()),
+    );
+  }
 }

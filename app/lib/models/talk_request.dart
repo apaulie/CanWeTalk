@@ -8,11 +8,23 @@ part 'talk_request.freezed.dart';
 
 enum TalkUrgency { today, thisWeek }
 
-enum TalkRequestStatus { open, chatNow, scheduled, needTime, expired, cancelled, closed }
+enum TalkRequestStatus {
+  open,
+  chatNow,
+  scheduled,
+  needTime,
+  expired,
+  cancelled,
+  closed,
+}
 
 enum TalkResponseType { chatNow, schedule, needTime }
 
-const _urgencyNames = {'today': TalkUrgency.today, 'this_week': TalkUrgency.thisWeek};
+const _urgencyNames = {
+  'today': TalkUrgency.today,
+  'this_week': TalkUrgency.thisWeek,
+};
+
 const _statusNames = {
   'open': TalkRequestStatus.open,
   'chat_now': TalkRequestStatus.chatNow,
@@ -22,11 +34,18 @@ const _statusNames = {
   'cancelled': TalkRequestStatus.cancelled,
   'closed': TalkRequestStatus.closed,
 };
+
 const _responseNames = {
   'chat_now': TalkResponseType.chatNow,
   'schedule': TalkResponseType.schedule,
   'need_time': TalkResponseType.needTime,
 };
+
+/// Parses a list of timestamps, skipping any entry that isn't one.
+List<DateTime> _parseDateList(Object? value) {
+  final entries = value as List? ?? const [];
+  return entries.map(parseDate).whereType<DateTime>().toList();
+}
 
 /// public.talk_requests
 @freezed
@@ -59,7 +78,7 @@ abstract class TalkRequest with _$TalkRequest {
     status: _statusNames[row['status']] ?? TalkRequestStatus.closed,
     topicTag: row['topic_tag'] as String?,
     note: row['note'] as String?,
-    proposedSlots: (row['proposed_slots'] as List? ?? const []).map(parseDate).whereType<DateTime>().toList(),
+    proposedSlots: _parseDateList(row['proposed_slots']),
     responseType: _responseNames[row['response_type']],
     chosenSlot: parseDate(row['chosen_slot']),
     needTimeHours: row['need_time_hours'] as int?,

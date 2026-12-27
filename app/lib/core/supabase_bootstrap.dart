@@ -5,10 +5,19 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 //   --dart-define=SUPABASE_URL=https://<ref>.supabase.co
 //   --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 // (Publishable keys are meant to ship in clients; RLS protects the data.)
-const _url = String.fromEnvironment('SUPABASE_URL', defaultValue: 'http://127.0.0.1:54321');
+const _supabaseUrl = String.fromEnvironment(
+  'SUPABASE_URL',
+  defaultValue: 'http://127.0.0.1:54321',
+);
+
 const _publishableKey = String.fromEnvironment(
   'SUPABASE_PUBLISHABLE_KEY',
   defaultValue: 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH',
 );
 
-Future<void> initSupabase() => Supabase.initialize(url: _url, publishableKey: _publishableKey);
+Future<void> initSupabase() {
+  return Supabase.initialize(
+    url: _supabaseUrl,
+    publishableKey: _publishableKey,
+  );
+}
