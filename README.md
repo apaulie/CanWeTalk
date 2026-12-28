@@ -24,6 +24,16 @@ matters; the receiver always controls how and when they respond.
   rules, and a Flutter web app built with Riverpod, go_router and freezed.
 - **Next:** build the Phase 2 talk-request screens on top of the existing schema.
 
+## Screenshots
+
+<p>
+  <img src="docs/screenshots/sign-in.png" width="250" alt="Sign-in screen">
+  <img src="docs/screenshots/pairs.png" width="250" alt="Your pairs, with one partner paired">
+  <img src="docs/screenshots/invite.png" width="250" alt="Invite someone with a one-time code">
+</p>
+
+Phase 1 screens on a phone-sized window, with made-up demo accounts on the local stack.
+
 - `app/`: Flutter web app (Riverpod, go_router, freezed, supabase_flutter)
 - `supabase/migrations/`: schema, row level security and RPCs
 - `supabase/tests/database/`: pgTAP tests for RLS and RPCs
@@ -59,8 +69,11 @@ Google and Apple sign-in are disabled locally; use email and password.
 ```bash
 mise exec -- supabase db reset       # reapply migrations from scratch
 mise exec -- supabase test db        # RLS and RPC tests
+(cd app && dart format --set-exit-if-changed .)   # formatter check, page width 100
 (cd app && flutter analyze)
 ```
+
+The code style rules are in `CLAUDE.md`. Run `dart format .` in `app/` before calling a change done.
 
 ## Schema changes
 
